@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>J.A.R.V.I.S. – Personal Command Center</title>
+<style>
+:root{--bg:#02050d;--bg2:#06122b;--cy:#2ee6ff;--cy2:#0a8fd6;--tx:#d8f4ff;--mu:#7fa8c4;--ok:#3dffb0;--warn:#ffb84d;--bad:#ff5d73;--pn:rgba(8,28,60,.6);--ln:rgba(46,230,255,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html,body{margin:0;background:radial-gradient(ellipse at 50% 0,#0a2150 0,var(--bg2) 35%,var(--bg) 80%) fixed;color:var(--tx);font-family:"Segoe UI",Roboto,system-ui,sans-serif;min-height:100%}
+body{padding:0 14px 40px;max-width:1100px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 2px 0;gap:10px;flex-wrap:wrap}
+h1{font-size:13px;letter-spacing:.35em;margin:0;color:var(--cy);font-weight:600;text-shadow:0 0 12px var(--cy)}
+.sub{font-size:11px;color:var(--mu);letter-spacing:.15em;margin-top:3px}
+#clock{text-align:right;font-variant-numeric:tabular-nums;color:var(--cy);font-size:20px;text-shadow:0 0 10px var(--cy)}
+#date{font-size:11px;color:var(--mu);text-transform:capitalize}
+.hello{text-align:center;font-size:clamp(22px,5vw,34px);font-weight:300;margin:6px 0 0;letter-spacing:.04em}
+.hello b{color:var(--cy);font-weight:500;text-shadow:0 0 18px var(--cy)}
+.stage{position:relative;width:min(88vw,380px);aspect-ratio:1;margin:0 auto}
+canvas{width:100%;height:100%;display:block}
+#mic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27%;aspect-ratio:1;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,rgba(46,230,255,.35),rgba(6,30,70,.85));color:#fff;cursor:pointer;box-shadow:0 0 26px var(--cy),inset 0 0 18px rgba(46,230,255,.5);display:grid;place-items:center;font-size:11px;letter-spacing:.1em}
+#mic:hover,#mic.on{box-shadow:0 0 50px var(--cy),inset 0 0 26px var(--cy)}
+#mic.on{animation:pl 1s infinite}
+@keyframes pl{50%{transform:translate(-50%,-50%) scale(1.1)}}
+#mic svg{width:42%;height:auto}
+#say{text-align:center;min-height:20px;color:var(--cy);font-size:13px;margin:4px 0 12px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+nav button{background:var(--pn);border:1px solid var(--ln);color:var(--tx);padding:11px 8px;border-radius:10px;font-size:12.5px;cursor:pointer;position:relative;text-align:center;min-height:44px}
+nav button:hover,nav button.a{border-color:var(--cy);box-shadow:0 0 14px rgba(46,230,255,.35);background:rgba(10,60,110,.55)}
+nav i{font-style:normal;position:absolute;top:-6px;right:-4px;background:var(--cy);color:#001;border-radius:9px;font-size:10px;padding:1px 6px;font-weight:700}
+main{margin-top:14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;backdrop-filter:blur(6px);box-shadow:0 0 30px rgba(10,143,214,.15)}
+h2{margin:0 0 4px;font-size:16px;letter-spacing:.12em;color:var(--cy);text-transform:uppercase;font-weight:600}
+.hint{color:var(--mu);font-size:12.5px;margin:0 0 12px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:9px;border:1px solid;margin-left:6px;letter-spacing:.05em;vertical-align:middle}
+.t-ok{color:var(--ok);border-color:var(--ok)}.t-no{color:var(--warn);border-color:var(--warn)}
+form,.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{background:rgba(2,10,28,.8);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:10px;font-size:14px;font-family:inherit;min-height:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 10px rgba(46,230,255,.4)}
+form input[type=text]{flex:1 1 180px}
+.btn{background:linear-gradient(180deg,#0e86c9,#0a4f8f);border:1px solid var(--cy);color:#fff;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:13px;min-height:42px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.g{background:none}
+ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px}
+li{display:flex;align-items:center;gap:10px;background:rgba(2,12,32,.7);border:1px solid rgba(46,230,255,.15);border-radius:9px;padding:9px 11px}
+li.d .tx{text-decoration:line-through;opacity:.5}
+li input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cy);flex:none}
+.tx{flex:1;word-break:break-word;font-size:14.5px}
+.bd{font-size:11px;color:var(--cy);border:1px solid var(--ln);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bd.late{color:var(--bad);border-color:var(--bad)}
+.ic{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px;padding:6px;min-width:34px;min-height:34px}
+.ic:hover{color:var(--cy)}
+.empty{color:var(--mu);font-size:13px;text-align:center;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{border:1px solid var(--ln);border-radius:10px;padding:11px;background:rgba(2,12,32,.6);font-size:13px}
+.bar{height:6px;background:rgba(46,230,255,.12);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 8px var(--cy)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:8px 4px;border-bottom:1px solid rgba(46,230,255,.12);vertical-align:top}
+.log{background:rgba(2,10,28,.8);border:1px solid var(--ln);border-radius:8px;padding:10px;min-height:60px;font-size:13px;margin-top:10px;white-space:pre-wrap}
+footer{text-align:center;color:var(--mu);font-size:11px;margin-top:18px}
+@media(min-width:800px){body{padding:0 28px 40px}}
+</style></head><body>
+<header><div><h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL COMMAND CENTER</div></div>
+<div><div id="clock">--:--:--</div><div id="date"></div></div></header>
+<p class="hello">Bentornata, <b>Tiziana</b></p>
+<div class="stage"><canvas id="cv"></canvas>
+<button id="mic" aria-label="Assistente vocale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="ml">PARLA</span></button></div>
+<div id="say">Sistemi in linea. Tocca il nucleo per parlare.</div>
+<nav id="nav"></nav>
+<main id="pn"></main>
+<footer>Prototipo · dati salvati solo su questo dispositivo (se il browser lo consente) · nessun servizio a pagamento</footer>
+
+<script>
+var S=[
+{id:"home",n:"◈ Panoramica"},
+{id:"agenda",n:"Agenda",t:"Agenda giornaliera",h:"Impegni della giornata, ordinati per orario.",x:"time"},
+{id:"rem",n:"Promemoria",t:"Promemoria e scadenze",h:"Scadenze con data: quelle superate diventano rosse.",x:"date"},
+{id:"mis",n:"Missioni",t:"Missioni e priorità",h:"Obiettivi importanti con livello di priorità.",x:"sel",o:["Alta","Media","Bassa"]},
+{id:"scuola",n:"Scuola",t:"Organizzazione scolastica",h:"Compiti, colloqui, materiali, uscite.",x:"date"},
+{id:"fam",n:"Famiglia",t:"Gestione familiare",h:"Spesa, appuntamenti, commissioni, ricorrenze.",x:"date"},
+{id:"locale",n:"Il Locale",t:"Attività del locale",h:"Ordini, turni, manutenzione, eventi.",x:"date"},
+{id:"casa",n:"Nuova Casa",t:"Progetto nuova casa",h:"Passaggi, preventivi, scelte e scadenze.",x:"date"},
+{id:"acad",n:"Stark Academy",t:"STARK ACADEMY",h:"Sicurezza, eleganza, carisma e crescita personale: abitudini e obiettivi.",x:"sel",o:["Sicurezza","Eleganza","Carisma","Crescita"]},
+{id:"meteo",n:"Meteo"},
+{id:"voce",n:"Assistente vocale"}];
+var D={},cur="home",edit=null,KEY="jarvis_tiziana_v1",mem=true;
+function load(){try{D=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){D={};mem=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){mem=false}}
+function L(id){return D[id]||(D[id]=[])}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sec(id){return S.filter(function(s){return s.id==id})[0]}
+function say(t,speak){document.getElementById("say").textContent=t;if(speak&&"speechSynthesis"in window){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="it-IT";speechSynthesis.speak(u)}catch(e){}}}
+function nav(){var h="";S.forEach(function(s){var c=(D[s.id]||[]).filter(function(i){return!i.d}).length;h+='<button data-s="'+s.id+'" class="'+(s.id==cur?"a":"")+'">'+s.n+(c?"<i>"+c+"</i>":"")+"</button>"});
+var e=document.getElementById("nav");e.innerHTML=h;e.onclick=function(ev){var b=ev.target.closest("button");if(b){go(b.dataset.s)}}}
+function go(id){cur=id;edit=null;view()}
+function view(){nav();var p=document.getElementById("pn"),s=sec(cur);
+if(cur=="home")return home(p);if(cur=="meteo")return meteo(p);if(cur=="voce")return voce(p);
+var x="";if(s.x=="time")x='<input type="time" id="ex">';else if(s.x=="date")x='<input type="date" id="ex">';else x='<select id="ex">'+s.o.map(function(o){return"<option>"+o+"</option>"}).join("")+"</select>";
+var h='<h2>'+s.t+'<span class="tag t-ok">OPERATIVO · locale</span></h2><p class="hint">'+s.h+'</p><form id="f"><input type="text" id="tx" placeholder="Nuova attività…" required maxlength="200">'+x+'<button class="btn">Aggiungi</button></form>';
+if(cur=="acad"){h+='<div class="grid" style="margin-top:12px">'+s.o.map(function(o){var a=L(cur).filter(function(i){return i.x==o}),d=a.filter(function(i){return i.d}).length;return'<div class="card"><b>'+o+'</b> <span style="color:var(--mu)">'+d+"/"+a.length+'</span><div class="bar"><div style="width:'+(a.length?d*100/a.length:0)+'%"></div></div></div>'}).join("")+"</div>"}
+var items=L(cur).slice();if(s.x=="time"||s.x=="date")items.sort(function(a,b){return(a.d-b.d)||String(a.x||"9").localeCompare(String(b.x||"9"))});
+else if(cur=="mis")items.sort(function(a,b){return(a.d-b.d)||s.o.indexOf(a.x)-s.o.indexOf(b.x)});
+var today=new Date().toISOString().slice(0,10);
+h+="<ul>"+(items.length?items.map(function(i){var late=s.x=="date"&&i.x&&i.x<today&&!i.d;
+var t=edit==i.id?'<input type="text" class="tx" id="ed" value="'+esc(i.t)+'" maxlength="200">':'<span class="tx">'+esc(i.t)+"</span>";
+return'<li class="'+(i.d?"d":"")+'"><input type="checkbox" data-a="c" data-i="'+i.id+'"'+(i.d?" checked":"")+">"+t+(i.x?'<span class="bd'+(late?" late":"")+'">'+esc(i.x)+"</span>":"")+'<button class="ic" data-a="e" data-i="'+i.id+'" title="Modifica">'+(edit==i.id?"✔":"✎")+'</button><button class="ic" data-a="x" data-i="'+i.id+'" title="Elimina">✕</button></li>'}).join(""):'<div class="empty">Nessuna attività. Aggiungine una qui sopra.</div>')+"</ul>";
+if(!mem)h+='<p class="hint">Il salvataggio locale non è disponibile in questo browser: i dati restano solo finché la pagina è aperta.</p>';
+p.innerHTML=h;
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var v=document.getElementById("tx").value.trim();if(!v)return;L(cur).push({id:Date.now()+Math.random(),t:v,x:document.getElementById("ex").value,d:0});save();view()};
+p.onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;var id=parseFloat(b.dataset.i),a=b.dataset.a,l=L(cur),it=l.filter(function(i){return i.id==id})[0];
+if(a=="c"){it.d=it.d?0:1;save();view()}
+else if(a=="x"){D[cur]=l.filter(function(i){return i.id!=id});save();view()}
+else if(a=="e"){if(edit==id){var v=document.getElementById("ed").value.trim();if(v)it.t=v;edit=null;save()}else edit=id;view();var ed=document.getElementById("ed");if(ed)ed.focus()}};
+p.onkeydown=function(e){if(e.target.id=="ed"&&e.key=="Enter"){e.preventDefault();var b=p.querySelector('[data-a="e"][data-i="'+edit+'"]');if(b)b.click()}}}
+function home(p){var ok=[["Agenda, promemoria, missioni, scuola, famiglia, locale, casa, Stark Academy","Operativo","Aggiungi, modifica, elimina, completa. Salvataggio locale sul dispositivo."],
+["Nucleo animato e interfaccia","Operativo","Funziona offline, adattata a smartphone, tablet e computer."],
+["Assistente vocale","Dipende dal browser","Usa il riconoscimento vocale del browser (italiano). Comandi semplici, non è un’intelligenza artificiale."],
+["Meteo automatico","Richiede integrazione","Questa pagina pubblicata non può contattare servizi esterni. Per ora: meteo inserito a mano."],
+["Collegamento ChatGPT","Non collegato","Richiede una chiave API e un piccolo server. Non attivo."],
+["Sincronizzazione tra dispositivi, notifiche, calendario Google","Non disponibile","Servono integrazioni successive; i dati restano su un solo dispositivo."]];
+p.innerHTML='<h2>Stato dei sistemi</h2><p class="hint">Cosa funziona davvero e cosa no, senza finzioni.</p><table>'+ok.map(function(r){var c=r[1]=="Operativo"?"t-ok":"t-no";return"<tr><td>"+r[0]+'</td><td><span class="tag '+c+'">'+r[1]+"</span><br><span style=\"color:var(--mu);font-size:12px\">"+r[2]+"</span></td></tr>"}).join("")+"</table>";p.onclick=p.onkeydown=null}
+function meteo(p){var m=D.meteo||{};
+p.innerHTML='<h2>Meteo<span class="tag t-no">MANUALE · integrazione da fare</span></h2><p class="hint">Il meteo automatico non è attivo: questa pagina non può richiamare servizi esterni. In futuro si può collegare Open-Meteo (gratuito, senza chiave). Intanto puoi annotare le condizioni.</p><form id="f"><input type="text" id="c" placeholder="Città" value="'+esc(m.c||"")+'"><input type="text" id="k" placeholder="Condizioni (es. sereno)" value="'+esc(m.k||"")+'"><input type="text" id="g" placeholder="Temperatura °C" value="'+esc(m.g||"")+'" style="max-width:150px"><button class="btn">Salva</button></form>'+(m.c||m.k||m.g?'<div class="card" style="margin-top:12px;font-size:16px">'+esc(m.c||"—")+" · "+esc(m.k||"—")+" · "+esc(m.g||"—")+(m.g?"°C":"")+'<div class="hint" style="margin:6px 0 0">Annotato da te'+(m.u?" il "+esc(m.u):"")+"</div></div>":"");
+p.onclick=p.onkeydown=null;document.getElementById("f").onsubmit=function(e){e.preventDefault();D.meteo={c:c.value,k:k.value,g:g.value,u:new Date().toLocaleString("it-IT")};save();view()}}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,lis=false;
+function voce(p){p.innerHTML='<h2>Assistente vocale<span class="tag '+(SR?"t-ok":"t-no")+'">'+(SR?"RICONOSCIMENTO DISPONIBILE":"NON SUPPORTATO QUI")+'</span></h2><p class="hint">Tocca il pulsante centrale e pronuncia un comando. Il browser può chiedere il permesso del microfono; in alcune anteprime incorporate potrebbe essere bloccato.</p><div class="grid"><div class="card"><b>Comandi disponibili</b><br>• «Apri agenda» (o scuola, famiglia, meteo…)<br>• «Aggiungi promemoria comprare il pane»<br>• «Aggiungi missione chiamare il fornitore»<br>• «Aggiungi alla scuola…», «alla famiglia…», «al locale…», «alla casa…»<br>• «Che ore sono?»</div><div class="card"><b>ChatGPT</b><span class="tag t-no">NON COLLEGATO</span><br>Predisposto per il futuro: richiede una chiave API e un server intermedio. Oggi i comandi sono riconosciuti con regole semplici, non con IA.</div></div><form id="f" style="margin-top:12px"><input type="text" id="tx" placeholder="Oppure scrivi un comando…"><button class="btn">Esegui</button><button type="button" class="btn g" disabled title="Futuro">Chiedi a ChatGPT</button></form><div class="log" id="lg">Nessun comando ancora.</div>';
+p.onclick=p.onkeydown=null;document.getElementById("f").onsubmit=function(e){e.preventDefault();cmd(tx.value);tx.value=""}}
+var MAP={promemoria:"rem",scadenza:"rem",agenda:"agenda",missione:"mis",priorità:"mis",scuola:"scuola",famiglia:"fam",locale:"locale",casa:"casa",academy:"acad",meteo:"meteo",assistente:"voce",panoramica:"home"};
+function cmd(t){t=(t||"").trim();if(!t)return;var l=t.toLowerCase().replace(/[.!?]+$/,""),r="Comando non riconosciuto: «"+t+"».",m;
+if(m=l.match(/^(?:aggiungi|nuovo|nuova)\s+(?:(?:un|una|alla|al|allo|nella|nel)\s+)?(\S+)\s+(.+)$/)){var k=MAP[m[1].replace(/^(la|il|l’|l')/,"")]||MAP[m[1]];if(k&&k!="meteo"&&k!="voce"&&k!="home"){var txt=m[2].charAt(0).toUpperCase()+m[2].slice(1);L(k).push({id:Date.now()+Math.random(),t:txt,x:sec(k).x=="sel"?sec(k).o[0]:"",d:0});save();r="Aggiunto in «"+sec(k).t+"»: "+txt+".";view()}else r="Non so dove aggiungere «"+m[1]+"». Prova: promemoria, missione, scuola, famiglia, locale, casa."}
+else if(m=l.match(/^(?:apri|vai a|mostra)\s+(?:l’|l'|la |il |lo )?(.+)$/)){var k2=MAP[m[1].trim()];if(k2){go(k2);r="Apro "+m[1]+"."}}
+else if(/che ore|ora è/.test(l))r="Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".";
+say(r,true);var lg=document.getElementById("lg");if(lg)lg.textContent="Tu: "+t+"\nJ.A.R.V.I.S.: "+r}
+document.getElementById("mic").onclick=function(){var b=this,ml=document.getElementById("ml");
+if(!SR){say("Riconoscimento vocale non supportato da questo browser. Puoi scrivere i comandi nella sezione Assistente vocale.");go("voce");return}
+if(lis){try{rec.stop()}catch(e){}return}
+rec=new SR();rec.lang="it-IT";rec.interimResults=false;rec.onstart=function(){lis=true;b.classList.add("on");ml.textContent="ASCOLTO";say("Ti ascolto…")};
+rec.onend=function(){lis=false;b.classList.remove("on");ml.textContent="PARLA"};
+rec.onerror=function(e){var emb=false;try{emb=window.self!==window.top}catch(x){emb=true}say(e.error=="not-allowed"&&emb?"Il microfono è bloccato perché la pagina è incorporata in Claude. Usa la versione scaricata e ospitata su HTTPS.":"Microfono non disponibile ("+e.error+"). Controlla i permessi del sito in Chrome.")};
+rec.onresult=function(e){cmd(e.results[0][0].transcript)};try{rec.start()}catch(e){say("Impossibile avviare il microfono.")}};
+function tick(){var d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("it-IT");document.getElementById("date").textContent=d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+setInterval(tick,1000);tick();
+/* nucleo 3D */
+var cv=document.getElementById("cv"),cx=cv.getContext("2d"),W=0,pts=[];
+for(var i=0;i<140;i++){var y=1-2*i/139,r=Math.sqrt(1-y*y),a=i*2.39996;pts.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+function rs(){var q=Math.min(devicePixelRatio||1,2);W=cv.clientWidth*q;cv.width=cv.height=W}
+addEventListener("resize",rs);rs();
+function rot(p,ax,ay,az){var x=p[0],y=p[1],z=p[2],c,s,t;c=Math.cos(ax);s=Math.sin(ax);t=y*c-z*s;z=y*s+z*c;y=t;c=Math.cos(ay);s=Math.sin(ay);t=x*c+z*s;z=-x*s+z*c;x=t;c=Math.cos(az);s=Math.sin(az);t=x*c-y*s;y=x*s+y*c;x=t;return[x,y,z]}
+function pr(p){var f=3.2/(3.2+p[2]);return[W/2+p[0]*f*W*.4,W/2+p[1]*f*W*.4,f]}
+var RG=[[1,0,.9,.4,0],[.82,.7,.2,-.6,.3],[.64,-.5,1.2,.5,-.4],[.46,1.2,-.4,.9,.6],[1.12,.3,-.3,.2,-.2]];
+function draw(ms){var t=ms/1000;cx.clearRect(0,0,W,W);cx.globalCompositeOperation="lighter";
+var pu=.5+.5*Math.sin(t*2),g=cx.createRadialGradient(W/2,W/2,0,W/2,W/2,W*.5);g.addColorStop(0,"rgba(46,230,255,"+(.28+.12*pu)+")");g.addColorStop(.45,"rgba(10,120,220,.12)");g.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=g;cx.fillRect(0,0,W,W);
+pts.forEach(function(p){var q=pr(rot(p,t*.3,t*.5,0)),s=q[2];cx.fillStyle="rgba(120,240,255,"+(.15+.5*(s-.7))+")";cx.fillRect(q[0],q[1],1.5*s*W/380,1.5*s*W/380)});
+RG.forEach(function(g,k){cx.beginPath();for(var j=0;j<=90;j++){var a=j/90*6.2832,p=rot([Math.cos(a)*g[0],Math.sin(a)*g[0],0],g[1]+t*g[3]*.6,g[2]+t*g[4]*.8+k,t*.2*(k%2?1:-1)),q=pr(p);j?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}
+cx.strokeStyle=k==4?"rgba(46,230,255,.3)":"rgba(46,230,255,"+(.5+.2*pu)+")";cx.lineWidth=(k==2?3:1.6)*W/380;cx.shadowColor="#2ee6ff";cx.shadowBlur=10;cx.stroke();cx.shadowBlur=0;
+var a2=t*(1+k*.3),p2=rot([Math.cos(a2)*g[0],Math.sin(a2)*g[0],0],g[1]+t*g[3]*.6,g[2]+t*g[4]*.8+k,t*.2*(k%2?1:-1)),q2=pr(p2);cx.fillStyle="#bff";cx.beginPath();cx.arc(q2[0],q2[1],3*q2[2]*W/380,0,6.3);cx.fill()});
+cx.globalCompositeOperation="source-over";requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+load();view();
+</script></body></html>
